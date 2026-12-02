@@ -36,8 +36,9 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
-      # bionsscomp lives in a private repo; CARGO_PAT lets Cargo clone it.
+      # odynsscomp is in a public repo; keep conditional CARGO_PAT git config if set.
       - name: Configure git for private deps
+        if: ${{ secrets.CARGO_PAT != '' }}
         run: git config --global url."https://${{ secrets.CARGO_PAT }}@github.com/".insteadOf "https://github.com/"
 
       - uses: dtolnay/rust-toolchain@stable
@@ -88,6 +89,7 @@ jobs:
           ref: ${{ inputs.ref }}
 
       - name: Configure git for private deps
+        if: ${{ secrets.CARGO_PAT != '' }}
         run: git config --global url."https://${{ secrets.CARGO_PAT }}@github.com/".insteadOf "https://github.com/"
 
       - uses: dtolnay/rust-toolchain@stable
@@ -117,6 +119,7 @@ jobs:
           ref: ${{ inputs.ref }}
 
       - name: Configure git for private deps
+        if: ${{ secrets.CARGO_PAT != '' }}
         run: git config --global url."https://${{ secrets.CARGO_PAT }}@github.com/".insteadOf "https://github.com/"
 
       - uses: dtolnay/rust-toolchain@1.77.2

@@ -175,7 +175,7 @@ cargo test
 ```
 
 The terminal build has no third-party crates, which keeps it buildable with old
-toolchains. Script compilation links the sibling `bionsscomp` library
+toolchains. Script compilation links the sibling `odynsscomp` library
 (std-only). It compiles and passes its tests on Rust 1.77, the last release that
 targets Windows 7 directly. The window needs a current Rust.
 

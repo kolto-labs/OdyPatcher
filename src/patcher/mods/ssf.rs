@@ -175,12 +175,12 @@ impl Ssf {
         // which is what TSLPatcher's unchecked read leaves behind. With no data
         // at all they stay 0xFFFFFFFF.
         let mut last = u32::MAX;
-        for index in 0..SSF_SOUND_COUNT {
+        for (index, slot) in ssf.sounds.iter_mut().enumerate().take(SSF_SOUND_COUNT) {
             if index < entry_count {
                 let at = sounds_offset + index * 4;
                 last = u32::from_le_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]);
             }
-            ssf.sounds[index] = last;
+            *slot = last;
         }
         Ok(ssf)
     }

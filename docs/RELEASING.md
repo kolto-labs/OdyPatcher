@@ -41,7 +41,7 @@ a registry dependency with a version. Today `Cargo.toml` has two git
 dependencies:
 
 - `kotor-formats`, from `kolto-labs/kotor-formats` (public repository)
-- `bionsscomp`, from `kolto-labs/odynsscomp` (private repository)
+- `odynsscomp`, from `kolto-labs/odynsscomp` (public repository)
 
 Neither crate is on crates.io, so `cargo publish --dry-run` stops with
 `dependency ... does not specify a version`. The `publish-crate` job runs that

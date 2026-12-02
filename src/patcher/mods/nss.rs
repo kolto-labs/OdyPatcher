@@ -4,9 +4,9 @@
 //! processed text is written into the workspace the installer prepared (see
 //! [`workspace`]), and the script is compiled: with the mod's
 //! `nwnnsscomp.exe` on Windows when one ships (SHA-256 checked, any failure
-//! falls back), otherwise with the built-in compiler (`bionsscomp`).
+//! falls back), otherwise with the built-in compiler (`odynsscomp`).
 //!
-//! `bionsscomp` needs a `nwscript.nss` header, which PyKotor's compiler
+//! `odynsscomp` needs a `nwscript.nss` header, which PyKotor's compiler
 //! embeds. One is looked for in the workspace (a copy shipped in a source
 //! folder), in the mod folders the reader recorded, then beside this program
 //! (`nwscript.k1.nss` / `nwscript.k2.nss` / `nwscript.nss`). No header is a
@@ -283,7 +283,7 @@ impl ModificationsNSS {
         logger.add_warning(NWSCRIPT_IGNORED_WARNING);
     }
 
-    /// Compile the processed text with `bionsscomp`, PyKotor's built-in
+    /// Compile the processed text with `odynsscomp`, PyKotor's built-in
     /// compiler stand-in.
     fn compile_with_builtin(
         &self,
@@ -304,10 +304,10 @@ impl ModificationsNSS {
         #[cfg(feature = "nss-compiler")]
         {
             let nwscript = self.load_nwscript(temp_script_folder, game)?;
-            let options = bionsscomp::CompileOptions::new(&nwscript)
+            let options = odynsscomp::CompileOptions::new(&nwscript)
                 .with_source_name(source_name)
                 .with_include_path(temp_script_folder);
-            match bionsscomp::compile_detailed(source, &options) {
+            match odynsscomp::compile_detailed(source, &options) {
                 Ok(compilation) => Ok(PatchOutput::Bytes(compilation.ncs)),
                 Err(error) => {
                     let is_include = error
@@ -324,9 +324,9 @@ impl ModificationsNSS {
                         ));
                     }
                     let kind = match &error {
-                        bionsscomp::CompileError::Io { .. } => "OSError",
-                        bionsscomp::CompileError::NotImplemented(_) => "NotImplementedError",
-                        bionsscomp::CompileError::Diagnostics(_) => "CompileError",
+                        odynsscomp::CompileError::Io { .. } => "OSError",
+                        odynsscomp::CompileError::NotImplemented(_) => "NotImplementedError",
+                        odynsscomp::CompileError::Diagnostics(_) => "CompileError",
                     };
                     Err(PatchException::new(kind, error.to_string()))
                 }
@@ -360,10 +360,10 @@ impl ModificationsNSS {
         &self,
         temp_script_folder: &Path,
         game: Game,
-    ) -> PResult<Arc<bionsscomp::NwScript>> {
-        let bio_game = match game {
-            Game::K1 => bionsscomp::Game::K1,
-            Game::K2 => bionsscomp::Game::K2,
+    ) -> PResult<Arc<odynsscomp::NwScript>> {
+        let ody_game = match game {
+            Game::K1 => odynsscomp::Game::K1,
+            Game::K2 => odynsscomp::Game::K2,
         };
         let candidates = self.nwscript_candidates(temp_script_folder, game);
         let mut failures: Vec<String> = Vec::new();
@@ -379,7 +379,7 @@ impl ModificationsNSS {
             {
                 return Ok(cached);
             }
-            match bionsscomp::NwScript::load(bio_game, path) {
+            match odynsscomp::NwScript::load(ody_game, path) {
                 Ok(header) => {
                     let header = Arc::new(header);
                     if let Ok(mut cache) = header_cache().lock() {
@@ -408,7 +408,7 @@ impl ModificationsNSS {
 
 /// Parsed `nwscript.nss` headers, keyed by game and path.
 #[cfg(feature = "nss-compiler")]
-type HeaderCache = Mutex<HashMap<(i32, PathBuf), Arc<bionsscomp::NwScript>>>;
+type HeaderCache = Mutex<HashMap<(i32, PathBuf), Arc<odynsscomp::NwScript>>>;
 
 #[cfg(feature = "nss-compiler")]
 fn header_cache() -> &'static HeaderCache {
