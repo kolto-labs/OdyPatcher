@@ -92,7 +92,7 @@ rely on one of these unusual details.
 
 * release 0.2.0 ([3417e1e](https://github.com/kolto-labs/OdyPatcher/commit/3417e1e07e753c0f68f92f8024fda5bc28a22831))
 
-## [1.0.0](https://github.com/bodencrouch/OdyPatcher/compare/v0.2.0...v1.0.0) (2026-08-31)
+## [1.0.0](https://github.com/kolto-labs/OdyPatcher/compare/v0.2.0...v1.0.0) (2026-08-31)
 
 ### Breaking changes
 
