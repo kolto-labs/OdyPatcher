@@ -325,6 +325,17 @@ impl Session {
         should_cancel: Option<&dyn Fn() -> bool>,
         progress: Option<&mut dyn FnMut()>,
     ) -> RunOutcome {
+        self.run_install_with_backup_option(game_path, logger, should_cancel, progress, false)
+    }
+
+    pub(crate) fn run_install_with_backup_option(
+        &self,
+        game_path: &Path,
+        logger: PatchLogger,
+        should_cancel: Option<&dyn Fn() -> bool>,
+        progress: Option<&mut dyn FnMut()>,
+        no_backup: bool,
+    ) -> RunOutcome {
         let mut installer =
             match ModInstaller::new(&self.base_path, game_path, &self.ini_path(), Some(logger)) {
                 Ok(installer) => installer,
@@ -338,7 +349,12 @@ impl Session {
                 }
             };
 
-        let result = installer.install(should_cancel, progress);
+        let result = if no_backup {
+            installer.config().map(|config| config.skip_backups = true)
+        } else {
+            Ok(())
+        };
+        let result = result.and_then(|()| installer.install(should_cancel, progress));
         let report = RunReport::from_logger(&installer.log);
         let logs = installer.log.all_logs.clone();
         let log_path = self.write_install_log(&logs);

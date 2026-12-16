@@ -138,6 +138,9 @@ pub fn run(options: Options) -> i32 {
         .or_else(|| options.game_folder.clone())
         .map(PathBuf::from);
 
+    if options.no_backup && !options.install {
+        return fail("--no-backup requires --install", ExitCode::NumberOfArgs);
+    }
     if options.validate {
         let game_folder = game_argument.filter(|p| p.is_dir());
         return validate(&mod_session, game_folder.as_deref());
@@ -198,7 +201,13 @@ fn install(session: &Session, mod_root: &Path, game_folder: &Path, options: &Opt
         .unwrap_or_else(|| session.log_level());
 
     let started = Instant::now();
-    let outcome = session.run_install(game_folder, printing_logger(level), None, None);
+    let outcome = session.run_install_with_backup_option(
+        game_folder,
+        printing_logger(level),
+        None,
+        None,
+        options.no_backup,
+    );
     let elapsed = started.elapsed();
 
     if let Some(path) = &outcome.log_path {

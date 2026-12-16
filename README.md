@@ -76,6 +76,7 @@ odypatcher "/path/to/swkotor2" ./MyMod 1 --install     # game, mod, installation
 | `--game-dir <PATH>` | Folder the game is installed in |
 | `--namespace-option-index <N>` | Installation to use, by position |
 | `--install` | Apply the mod |
+| `--no-backup` | Apply with backups disabled for this run |
 | `--uninstall` | Put the mod's backed-up files back |
 | `--validate` | Check the mod's instructions without changing anything |
 | `--console` | Accepted for compatibility; a console is always attached |
