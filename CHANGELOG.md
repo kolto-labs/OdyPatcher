@@ -3,6 +3,15 @@
 > The 1.0.0 entry below comes from an earlier numbering of this project. The
 > repository restarted at v0.1.0, and releases continue from there.
 
+## [0.2.2](https://github.com/kolto-labs/OdyPatcher/compare/v0.2.1...v0.2.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **gff:** strip non-digit (lang...) selector from GFF field key ([#9](https://github.com/kolto-labs/OdyPatcher/issues/9)) ([25da492](https://github.com/kolto-labs/OdyPatcher/commit/25da4927d3fc0a44c1b687dc93a4159ce4d391af))
+* **ini:** keep first physical block for duplicate case-insensitive sections ([#7](https://github.com/kolto-labs/OdyPatcher/issues/7)) ([87699c4](https://github.com/kolto-labs/OdyPatcher/commit/87699c48b2bcf533565146a1fdb832b516a8ee62))
+* **session:** resolve tslpatchdata and instruction files case-insensitively ([#8](https://github.com/kolto-labs/OdyPatcher/issues/8)) ([1f92c66](https://github.com/kolto-labs/OdyPatcher/commit/1f92c6612e9c1f5bb8ed252f556ec593951648d7))
+
 ## [0.2.1](https://github.com/kolto-labs/OdyPatcher/compare/v0.2.0...v0.2.1) (2026-10-19)
 
 This release makes OdyPatcher give the same result as the original TSLPatcher in
