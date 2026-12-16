@@ -245,8 +245,8 @@ impl ConfigReader<'_> {
                         );
                     }
                     value = FieldValueKind::constant(GffValue::LocDelta(locstring));
-                    key = key[..selector].to_string();
                 }
+                key = key[..selector].to_string();
             }
         }
 
@@ -1036,6 +1036,9 @@ Value=1
         assert!(delta.stringref.is_none());
         let strref = ConfigReader::modify_field_gff("sec", "Name(STRREF)", "-1");
         assert_eq!(strref.path, GffPath::new("Name"));
+        let negative_lang =
+            ConfigReader::modify_field_gff("sec", "DescIdentified(lang-1)", "Atton's jacket.");
+        assert_eq!(negative_lang.path, GffPath::new("DescIdentified"));
     }
 
     #[test]
