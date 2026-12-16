@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::patcher::casepath::{normcase_realpath, safe_isdir, safe_isfile};
+use crate::patcher::casepath::{case_sensitive_path, normcase_realpath, safe_isdir, safe_isfile};
 use crate::patcher::config::{Game, LogLevel, PatcherConfig};
 use crate::patcher::encoding::decode_ini_text;
 use crate::patcher::error::PatchException;
@@ -52,12 +52,12 @@ impl Session {
     /// `namespaces.ini`; a variant list names its own files.
     pub fn discover(base_path: &str, ini_name: &str, info_name: &str) -> Self {
         let base_path = PathBuf::from(base_path);
-        let tslpatchdata_path = base_path.join(DATA_FOLDER);
+        let tslpatchdata_path = case_sensitive_path(&base_path.join(DATA_FOLDER));
 
         let mut namespaces = Vec::new();
         let mut namespace_error = None;
 
-        let namespaces_file = tslpatchdata_path.join(NAMESPACES_FILE);
+        let namespaces_file = case_sensitive_path(&tslpatchdata_path.join(NAMESPACES_FILE));
         if safe_isfile(&namespaces_file) {
             match NamespaceReader::from_filepath(&namespaces_file) {
                 Ok(found) if !found.is_empty() => namespaces = found,
@@ -165,13 +165,16 @@ impl Session {
 
     /// Full path of the instruction file.
     pub fn ini_path(&self) -> PathBuf {
-        self.tslpatchdata_path
-            .join(self.namespace.changes_filepath())
+        case_sensitive_path(
+            &self
+                .tslpatchdata_path
+                .join(self.namespace.changes_filepath()),
+        )
     }
 
     /// Full path of the description file.
     pub fn info_path(&self) -> PathBuf {
-        self.tslpatchdata_path.join(self.namespace.rtf_filepath())
+        case_sensitive_path(&self.tslpatchdata_path.join(self.namespace.rtf_filepath()))
     }
 
     /// Name of the instruction file, as the variant spells it.
@@ -507,7 +510,7 @@ fn escape_rtf(text: &str) -> String {
 /// answers with the former.
 pub fn locate_mod(chosen: &str) -> Option<PathBuf> {
     let chosen = PathBuf::from(chosen.trim_end_matches(['\\', '/']));
-    let inner = chosen.join(DATA_FOLDER);
+    let inner = case_sensitive_path(&chosen.join(DATA_FOLDER));
 
     let data_folder = if safe_isdir(&inner) {
         inner
@@ -521,8 +524,10 @@ pub fn locate_mod(chosen: &str) -> Option<PathBuf> {
         return None;
     };
 
-    let has_instructions = safe_isfile(&data_folder.join(NAMESPACES_FILE))
-        || safe_isfile(&data_folder.join(PatcherNamespace::DEFAULT_INI_FILENAME));
+    let has_instructions = safe_isfile(&case_sensitive_path(&data_folder.join(NAMESPACES_FILE)))
+        || safe_isfile(&case_sensitive_path(
+            &data_folder.join(PatcherNamespace::DEFAULT_INI_FILENAME),
+        ));
 
     if !has_instructions {
         return None;
@@ -542,7 +547,9 @@ pub fn locate_mod(chosen: &str) -> Option<PathBuf> {
 
 /// True when a mod's data folder sits beside the program.
 pub fn mod_is_beside_program(base_path: &str) -> bool {
-    safe_isdir(&Path::new(base_path).join(DATA_FOLDER))
+    safe_isdir(&case_sensitive_path(
+        &Path::new(base_path).join(DATA_FOLDER),
+    ))
 }
 
 /// The folder this program is running from.
@@ -856,5 +863,26 @@ mod tests {
         assert!(outcome.log_path.is_some());
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn mixed_case_tslpatchdata_and_ini_files_are_discovered() {
+        let root =
+            std::env::temp_dir().join(format!("odypatcher-ci-mixedcase-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let data = root.join("TSLPatchdata");
+        fs::create_dir_all(&data).unwrap();
+        fs::write(data.join("Changes.INI"), b"[Settings]\n").unwrap();
+        fs::write(data.join("Info.RTF"), br"{\rtf1\ansi Mixed case.\par}").unwrap();
+
+        assert_eq!(locate_mod(&root.to_string_lossy()), Some(root.clone()));
+        assert!(mod_is_beside_program(&root.to_string_lossy()));
+
+        let session = discover(&root);
+        assert!(session.has_instructions());
+        assert!(session.has_info());
+        assert!(session.info_text().contains("Mixed case."));
+
+        let _ = fs::remove_dir_all(&root);
     }
 }
