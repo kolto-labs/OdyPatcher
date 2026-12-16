@@ -39,7 +39,7 @@ rfd = { version = "0.15", optional = true, default-features = false, features = 
 
 odyssey-formats = { git = "https://github.com/kolto-labs/kotor-formats", tag = "v0.3.0" }
 
-odynsscomp = { git = "https://github.com/kolto-labs/odynsscomp", rev = "b00fc47", optional = true }
+odynsscomp = { git = "https://github.com/kolto-labs/odynsscomp", rev = "b00fc47af95d0f7cf1b37b1e430c09120d5b7057", optional = true }
 
 # To work against a local kotor-formats checkout instead of the pinned ref,
 # uncomment:
