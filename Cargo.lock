@@ -1810,7 +1810,7 @@ dependencies = [
 [[package]]
 name = "odynsscomp"
 version = "1.0.0"
-source = "git+https://github.com/kolto-labs/odynsscomp?rev=b00fc47af95d0f7cf1b37b1e430c09120d5b7057#b00fc47af95d0f7cf1b37b1e430c09120d5b7057"
+source = "git+https://github.com/kolto-labs/odynsscomp?rev=872142da7714f5ba81393a55cd0b5e0eb59f4656#872142da7714f5ba81393a55cd0b5e0eb59f4656"
 
 [[package]]
 name = "odypatcher"
