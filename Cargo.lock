@@ -158,7 +158,7 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 [[package]]
 name = "aurora-formats"
 version = "0.1.0"
-source = "git+https://github.com/kolto-labs/kotor-formats?tag=v0.4.0#873c31b5f8e32a94b61d9fcbda0b2453f14fe001"
+source = "git+https://github.com/kolto-labs/bioware-formats?tag=v0.4.0#873c31b5f8e32a94b61d9fcbda0b2453f14fe001"
 
 [[package]]
 name = "autocfg"
@@ -1827,7 +1827,7 @@ dependencies = [
 [[package]]
 name = "odyssey-formats"
 version = "0.1.0"
-source = "git+https://github.com/kolto-labs/kotor-formats?tag=v0.4.0#873c31b5f8e32a94b61d9fcbda0b2453f14fe001"
+source = "git+https://github.com/kolto-labs/bioware-formats?tag=v0.4.0#873c31b5f8e32a94b61d9fcbda0b2453f14fe001"
 dependencies = [
  "aurora-formats",
 ]
