@@ -46,6 +46,8 @@ pub struct Options {
     pub console: bool,
     /// Apply the mod.
     pub install: bool,
+    /// Skip the backup for this unattended install.
+    pub no_backup: bool,
     /// Put the mod's backed-up files back.
     pub uninstall: bool,
     /// Check the mod's instructions without a game folder.
@@ -86,6 +88,7 @@ Running unattended:
       --game-dir <PATH>              Folder the game is installed in
       --namespace-option-index <N>   Installation to use, by position
       --install                      Apply the mod
+      --no-backup                    Skip the backup for an install
       --uninstall                    Put the mod's backed-up files back
       --validate                     Check the mod's instructions (no game folder needed)
       --console                      Accepted for compatibility
@@ -126,6 +129,7 @@ pub fn parse(args: &[String]) -> Result<Options, String> {
             "--cli" | "--no-gui" => options.force_terminal = true,
             "--console" => options.console = true,
             "--install" => options.install = true,
+            "--no-backup" => options.no_backup = true,
             "--uninstall" => options.uninstall = true,
             "--validate" => options.validate = true,
             "--experimental-lowercase-paths" => options.experimental_lowercase_paths = true,
