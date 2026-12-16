@@ -892,7 +892,6 @@ impl ModInstaller {
             return Ok(backup.clone());
         }
         let mut package_root = self.mod_path.clone();
-        let timestamp = backup_timestamp();
         if file_name_of(&self.mod_path).to_lowercase() == "tslpatchdata" {
             package_root = self
                 .mod_path
@@ -906,6 +905,9 @@ impl ModInstaller {
         )?) {
             package_root = self.mod_path.clone();
         }
+        let backup_parent =
+            Self::resolve_relative_folder_within(&package_root, "backup", "backup folder")?;
+        let backup_dir = self.reserve_backup_directory(&backup_parent, &package_root)?;
         let uninstall_dir =
             Self::resolve_relative_folder_within(&package_root, "uninstall", "uninstall folder")?;
         if uninstall_dir.is_dir() {
@@ -917,21 +919,6 @@ impl ModInstaller {
                 ));
             }
         }
-        let backup_parent =
-            Self::resolve_relative_folder_within(&package_root, "backup", "backup folder")?;
-        let backup_dir = Self::ensure_within_root(
-            &backup_parent.join(&timestamp),
-            &package_root,
-            "backup folder",
-        )?;
-        if let Err(err) = std::fs::create_dir_all(&backup_dir) {
-            let exc = PatchException::from_io(&err, Some(&backup_dir.to_string_lossy()));
-            self.log.add_error(format!(
-                "Could not create backup folder: {}",
-                simplified_tuple(&exc)
-            ));
-            return Err(exc);
-        }
         self.log.add_note(format!(
             "Using backup directory: '{}'",
             backup_dir.display()
@@ -939,6 +926,33 @@ impl ModInstaller {
         self.backup_dir = Some(backup_dir.clone());
         self.processed_backup_files = HashSet::new();
         Ok(backup_dir)
+    }
+
+    fn reserve_backup_directory(&self, parent: &Path, package_root: &Path) -> PResult<PathBuf> {
+        std::fs::create_dir_all(parent)
+            .map_err(|error| PatchException::from_io(&error, Some(&parent.to_string_lossy())))?;
+        let timeout = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        let mut timestamp = backup_timestamp();
+        loop {
+            let path =
+                Self::ensure_within_root(&parent.join(&timestamp), package_root, "backup folder")?;
+            match std::fs::create_dir(&path) {
+                Ok(()) => return Ok(path),
+                Err(error)
+                    if error.kind() == std::io::ErrorKind::AlreadyExists
+                        && std::time::Instant::now() < timeout =>
+                {
+                    std::thread::sleep(std::time::Duration::from_millis(25));
+                    timestamp = backup_timestamp();
+                }
+                Err(error) => {
+                    return Err(PatchException::from_io(
+                        &error,
+                        Some(&path.to_string_lossy()),
+                    ));
+                }
+            }
+        }
     }
 
     /// `create_backup(self.log, destination, *self.backup(), subdirectory, is_new_file=...)`.
