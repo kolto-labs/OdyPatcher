@@ -37,7 +37,7 @@ egui = { version = "0.32", optional = true }
 egui_extras = { version = "0.32", optional = true }
 rfd = { version = "0.15", optional = true, default-features = false, features = ["xdg-portal", "tokio"] }
 
-odyssey-formats = { git = "https://github.com/kolto-labs/kotor-formats", tag = "v0.3.0" }
+odyssey-formats = { git = "https://github.com/kolto-labs/kotor-formats", tag = "v0.4.0" }
 
 odynsscomp = { git = "https://github.com/kolto-labs/odynsscomp", rev = "872142da7714f5ba81393a55cd0b5e0eb59f4656", optional = true }
 
