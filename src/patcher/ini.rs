@@ -101,6 +101,7 @@ impl ConfigParser {
         let mut errors: Vec<(usize, String)> = Vec::new();
         // Index into `sections`, or `None` for DEFAULT / no section yet.
         let mut cursect: Option<Option<usize>> = None;
+        let mut skip_duplicate_section = false;
         let mut optname: Option<String> = None;
         // True when `optname` was a repeat of an earlier key (its value is discarded).
         let mut optname_dup = false;
@@ -153,17 +154,30 @@ impl ConfigParser {
             if let Some(header) = section_header(value) {
                 if header == "DEFAULT" {
                     cursect = Some(None);
-                } else if let Some(index) = parser.sections.iter().position(|s| s.name == header) {
-                    cursect = Some(Some(index));
+                    skip_duplicate_section = false;
+                } else if parser
+                    .sections
+                    .iter()
+                    .any(|s| s.name.eq_ignore_ascii_case(header))
+                {
+                    // TSLPatcher / Win32 GetPrivateProfileString reads the first matching
+                    // section; ignore subsequent duplicate blocks so stale stubs cannot
+                    // overwrite or inject keys into the first block.
+                    skip_duplicate_section = true;
                 } else {
                     parser.sections.push(Section {
                         name: header.to_string(),
                         options: Vec::new(),
                     });
                     cursect = Some(Some(parser.sections.len() - 1));
+                    skip_duplicate_section = false;
                 }
                 optname = None;
                 optname_dup = false;
+                continue;
+            }
+
+            if skip_duplicate_section {
                 continue;
             }
 
@@ -431,12 +445,12 @@ mod tests {
     }
 
     #[test]
-    fn duplicate_section_headers_merge_and_case_variants_stay_distinct() {
+    fn duplicate_section_headers_ignore_subsequent_blocks_case_insensitively() {
         let ini = parse("[S]\na=1\n[T]\nx=1\n[S]\nb=2\n[s]\nc=3\n");
-        assert_eq!(ini.sections().collect::<Vec<_>>(), vec!["S", "T", "s"]);
+        assert_eq!(ini.sections().collect::<Vec<_>>(), vec!["S", "T"]);
         assert_eq!(
             ini.section("S").unwrap().keys().collect::<Vec<_>>(),
-            vec!["a", "b"]
+            vec!["a"]
         );
     }
 
@@ -493,5 +507,29 @@ mod tests {
         assert_eq!(dict.pop("alpha"), None);
         assert_eq!(dict.pop_or("missing", "d"), "d");
         assert_eq!(dict.len(), 1);
+    }
+
+    #[test]
+    fn duplicate_sections_keep_first_block_values() {
+        let ini = parse(
+            "[spells_mod_force_power_drainlife_0]\n\
+             RowIndex=15\n\
+             impactscript=m_imp_fpaligned\n\
+             [spells_mod_force_power_deathfield_0]\n\
+             RowIndex=11\n\
+             impactscript=m_imp_fpaligned\n\
+             [SPELLS_MOD_FORCE_POWER_DEATHFIELD_0]\n\
+             RowIndex=0\n\
+             [spells_mod_force_power_drainlife_0]\n\
+             RowIndex=0\n\
+             extra=should_not_leak\n",
+        );
+        let drain = ini.section("spells_mod_force_power_drainlife_0").unwrap();
+        assert_eq!(drain.get("RowIndex"), Some(Some("15")));
+        assert_eq!(drain.get("impactscript"), Some(Some("m_imp_fpaligned")));
+        assert_eq!(drain.get("extra"), None);
+        let death = ini.section("spells_mod_force_power_deathfield_0").unwrap();
+        assert_eq!(death.get("RowIndex"), Some(Some("11")));
+        assert_eq!(death.get("impactscript"), Some(Some("m_imp_fpaligned")));
     }
 }
