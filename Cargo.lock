@@ -156,6 +156,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
+name = "aurora-formats"
+version = "0.1.0"
+source = "git+https://github.com/kolto-labs/kotor-formats?tag=v0.3.0#59d2f958e62273819736ccb491e8ea3b44722f65"
+
+[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1283,11 +1288,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
-name = "kotor-formats"
-version = "0.1.0"
-source = "git+https://github.com/kolto-labs/kotor-formats?tag=v0.1.0#d4ed9a8cbeb9281b33319248d12c4b97b8eebd87"
-
-[[package]]
 name = "libc"
 version = "0.2.189"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1819,9 +1819,17 @@ dependencies = [
  "eframe",
  "egui",
  "egui_extras",
- "kotor-formats",
  "odynsscomp",
+ "odyssey-formats",
  "rfd",
+]
+
+[[package]]
+name = "odyssey-formats"
+version = "0.1.0"
+source = "git+https://github.com/kolto-labs/kotor-formats?tag=v0.3.0#59d2f958e62273819736ccb491e8ea3b44722f65"
+dependencies = [
+ "aurora-formats",
 ]
 
 [[package]]

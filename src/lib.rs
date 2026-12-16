@@ -6,14 +6,14 @@ pub mod cli;
 
 /// Shared helpers re-exported from the `kotor-formats` crate.
 pub mod compat {
-    pub use kotor_formats::{fsutil, latin1, text};
+    pub use odyssey_formats::{fsutil, latin1, text};
 }
 
-pub use kotor_formats::error;
+pub use odyssey_formats::error;
 
 /// Game file formats, re-exported from the `kotor-formats` crate.
 pub mod formats {
-    pub use kotor_formats::{erf, gff, ssf, strtok, tlk, twoda};
+    pub use odyssey_formats::{erf, gff, ssf, strtok, tlk, twoda};
 }
 
 pub mod gamepaths;
