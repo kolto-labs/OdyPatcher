@@ -1814,7 +1814,7 @@ source = "git+https://github.com/kolto-labs/odynsscomp?rev=872142da7714f5ba81393
 
 [[package]]
 name = "odypatcher"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "eframe",
  "egui",
