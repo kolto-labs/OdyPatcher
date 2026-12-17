@@ -3,6 +3,18 @@
 > The 1.0.0 entry below comes from an earlier numbering of this project. The
 > repository restarted at v0.1.0, and releases continue from there.
 
+## [0.3.0](https://github.com/kolto-labs/OdyPatcher/compare/v0.2.2...v0.3.0) (2026-12-17)
+
+
+### Features
+
+* **cli:** allow unattended installs to skip backups ([#11](https://github.com/kolto-labs/OdyPatcher/issues/11)) ([9e294f6](https://github.com/kolto-labs/OdyPatcher/commit/9e294f6a7472bd5eb8b4c3505cfe7625589b2e0e))
+
+
+### Bug Fixes
+
+* **install:** reserve a fresh backup directory for each run ([#13](https://github.com/kolto-labs/OdyPatcher/issues/13)) ([13033c8](https://github.com/kolto-labs/OdyPatcher/commit/13033c85bcd75f13fa31bc36faa212ca71afdff7))
+
 ## [0.2.2](https://github.com/kolto-labs/OdyPatcher/compare/v0.2.1...v0.2.2) (2026-12-16)
 
 
